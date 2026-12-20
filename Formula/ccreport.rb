@@ -5,8 +5,8 @@ class Ccreport < Formula
   homepage "https://github.com/oroddlokken/ccreport"
   # Both fields are rewritten by ccreport's update-homebrew job on every
   # release; the sha256 below is a placeholder until the first one lands.
-  url "https://github.com/oroddlokken/ccreport/releases/download/v0.3.0/ccreport-0.3.0-py3-none-any.whl"
-  sha256 "b5c89fa4ba47c7cee7374cb673bf1882ef3f957bfb9cb09d753cab8a67975e71"
+  url "https://github.com/oroddlokken/ccreport/releases/download/v0.4.0/ccreport-0.4.0-py3-none-any.whl"
+  sha256 "8408542c80bd976447e7e1add1fa5ed65ee25cd6ec3032f2202bdbd41373bfb9"
 
   depends_on "python@3.14"
 
