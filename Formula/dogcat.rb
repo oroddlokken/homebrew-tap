@@ -3,8 +3,8 @@ class Dogcat < Formula
 
   desc "lightweight, file-based issue tracking and memory upgrade for AI agents (and humans!)"
   homepage "https://github.com/oroddlokken/dogcat"
-  url "https://github.com/oroddlokken/dogcat/releases/download/v0.14.4/dogcat-0.14.4-py3-none-any.whl"
-  sha256 "9ae31ac353c425a54a17ea57aca5ce22731b1b20155ecfa9e3650587b29997bc"
+  url "https://github.com/oroddlokken/dogcat/releases/download/v0.15.0/dogcat-0.15.0-py3-none-any.whl"
+  sha256 "1e708ccfa066455f7e4effe0b500187fdf3e57139b139bbc957e9c96c456611f"
   license "MIT"
 
   depends_on "python@3.14"
