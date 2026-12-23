@@ -5,15 +5,15 @@ class Dogcatwindowbed < Formula
   homepage "https://github.com/oroddlokken/dogcat"
   # Written by dogcat's scripts/update-homebrew at every release. Edit
   # scripts/homebrew-formula.rb.in in the dogcat repository instead.
-  url "https://github.com/oroddlokken/dogcat/releases/download/v0.15.1/dogcat-homebrew-0.15.1.tar.gz"
-  sha256 "734595f6c3171885adfb618b68ebaa3bc4a39273135448f2dc111784e6697cbe"
+  url "https://github.com/oroddlokken/dogcat/releases/download/v0.15.2-rc.1/dogcat-homebrew-0.15.2rc1.tar.gz"
+  sha256 "ee04637328a579a3afbcd2c7b1c73f1b07b2a104a30a5fefffd6303a2efa6359"
   license "MIT"
 
   depends_on "python@3.14"
 
   conflicts_with "dogcat", because: "both install `dcat` and `dogcat`"
 
-  # orjson's macOS wheel has no header room for the longer library ID that
+  # meteorjson's macOS wheel has no header room for the longer library ID that
   # Homebrew writes, and the install fails on it. This keeps the @rpath ID.
   preserve_rpath
 
@@ -24,6 +24,9 @@ class Dogcatwindowbed < Formula
     system(*pip, *Dir["dogcat-*.whl"])
     bin.install_symlink libexec/"bin/dcat", libexec/"bin/dogcat"
     generate_completions_from_executable(bin/"dcat", shell_parameter_format: :typer)
+    # On the first Tab press zsh loads this file, and Typer's version only registers
+    # the completion function. The added line also calls it.
+    (zsh_completion/"_dcat").append_lines '_dcat_completion "$@"'
   end
 
   test do
