@@ -5,8 +5,8 @@ class Dogcatwindowbed < Formula
   homepage "https://github.com/oroddlokken/dogcat"
   # Written by dogcat's scripts/update-homebrew at every release. Edit
   # scripts/homebrew-formula.rb.in in the dogcat repository instead.
-  url "https://github.com/oroddlokken/dogcat/releases/download/v0.15.1-rc.1/dogcat-homebrew-0.15.1rc1.tar.gz"
-  sha256 "c9cb9e82ece8ec6642defaa5343aae7a89c003b9d1c00268034237bfc2c9ac25"
+  url "https://github.com/oroddlokken/dogcat/releases/download/v0.15.1/dogcat-homebrew-0.15.1.tar.gz"
+  sha256 "734595f6c3171885adfb618b68ebaa3bc4a39273135448f2dc111784e6697cbe"
   license "MIT"
 
   depends_on "python@3.14"
