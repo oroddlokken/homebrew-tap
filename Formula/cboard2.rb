@@ -3,38 +3,26 @@ class Cboard2 < Formula
 
   desc "Terminal dashboard over every git repo on your disk"
   homepage "https://github.com/oroddlokken/cboard2"
-  url "https://github.com/oroddlokken/cboard2/releases/download/v0.2.2/cboard2-0.2.2-py3-none-any.whl"
-  sha256 "701b2a266b895339a33d9fad80f58135beade42e0ec18f8bae4e5824d985181d"
+  # Written by cboard2's scripts/update-homebrew at every release. Edit
+  # scripts/homebrew-formula.rb.in in the cboard2 repository instead.
+  url "https://github.com/oroddlokken/cboard2/releases/download/v0.3.0/cboard2-homebrew-0.3.0.tar.gz"
+  sha256 "36592b6f6522a161cca703274444738e7cdc67ab3671894bd8736833375eb815"
   license "MIT"
 
   depends_on "python@3.14"
 
   def install
-    venv = virtualenv_create(libexec, "python3.14")
-    wheel = "cboard2-#{version}-py3-none-any.whl"
-    libexec.install cached_download => wheel
-    venv.pip_install libexec/wheel
-    (bin/"cboard").write <<~BASH
-      #!/bin/bash
-      exec "#{libexec}/bin/cboard" "$@"
-    BASH
-  end
-
-  # The dependencies land here rather than in install, after Homebrew has
-  # relocated the keg. venv.pip_install passes --no-deps, so install leaves the
-  # venv holding cboard2 alone and `cboard` dies on `import textual`. Every
-  # dependency is a pure-Python wheel today, so relocation has nothing to do
-  # for them; running after it also holds if one later ships an extension
-  # module whose Mach-O header has no room for the longer dylib ID.
-  post_install_steps do
-    run "{{HOMEBREW_PREFIX}}/opt/python@3.14/bin/python3.14",
-        args:           ["-m", "pip", "--python={{HOMEBREW_PREFIX}}/opt/cboard2/libexec/bin/python",
-                         "install", "--no-cache-dir",
-                         "{{HOMEBREW_PREFIX}}/opt/cboard2/libexec/cboard2-{{version}}-py3-none-any.whl"],
-        network_access: true
+    virtualenv_create(libexec, "python3.14", system_site_packages: false)
+    pip = ["python3.14", "-m", "pip", "--python=#{libexec}/bin/python", "install", "--no-deps", "--no-cache-dir"]
+    system(*pip, "--only-binary=:all:", "--require-hashes", "-r", "requirements.txt")
+    system(*pip, *Dir["cboard2-*.whl"])
+    bin.install_symlink libexec/"bin/cboard"
   end
 
   test do
-    system bin/"cboard", "--help"
+    system "git", "init", testpath/"git/brewtest"
+    assert_match "brewtest", shell_output("#{bin}/cboard ls")
+    # cboard ls does not import Textual, so import the dashboard as well.
+    system libexec/"bin/python", "-c", "import cboard2.app"
   end
 end
