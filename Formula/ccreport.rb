@@ -3,41 +3,30 @@ class Ccreport < Formula
 
   desc "Token usage and cost reporting for Claude Code, plus a quota dashboard"
   homepage "https://github.com/oroddlokken/ccreport"
-  # Both fields are rewritten by ccreport's update-homebrew job on every
-  # release; the sha256 below is a placeholder until the first one lands.
-  url "https://github.com/oroddlokken/ccreport/releases/download/v0.4.1/ccreport-0.4.1-py3-none-any.whl"
-  sha256 "052da4f20d745eea7997392b1b75f94e05751cef45e4a596f97d7857566e2782"
+  # Written by ccreport's scripts/update-homebrew at every release. Edit
+  # scripts/homebrew-formula.rb.in in the ccreport repository instead.
+  url "https://github.com/oroddlokken/ccreport/releases/download/v0.4.2/ccreport-homebrew-0.4.2.tar.gz"
+  sha256 "1cea652123c89e33b9bf3ad2ce2ce832ea00a533701b141bddfe11b690aef750"
 
   depends_on "python@3.14"
 
-  def install
-    venv = virtualenv_create(libexec, "python3.14")
-    wheel = "ccreport-#{version}-py3-none-any.whl"
-    libexec.install cached_download => wheel
-    venv.pip_install libexec/wheel
-    %w[ccreport ccu].each do |cmd|
-      (bin/cmd).write <<~BASH
-        #!/bin/bash
-        exec "#{libexec}/bin/#{cmd}" "$@"
-      BASH
-    end
-  end
+  # meteorjson's macOS wheel has no header room for the longer library ID that
+  # Homebrew writes, and the install fails on it. This keeps the @rpath ID.
+  preserve_rpath
 
-  # The dependencies land here rather than in install, after Homebrew has
-  # relocated the keg. venv.pip_install passes --no-deps, and installing them
-  # during install fails the relocation: orjson's extension module has no
-  # header room for the longer dylib ID, and Homebrew stops the install on
-  # that. Nothing here links against a Homebrew library, so relocation has
-  # nothing to do for them.
-  post_install_steps do
-    run "{{HOMEBREW_PREFIX}}/opt/python@3.14/bin/python3.14",
-        args:           ["-m", "pip", "--python={{HOMEBREW_PREFIX}}/opt/ccreport/libexec/bin/python",
-                         "install", "--no-cache-dir",
-                         "{{HOMEBREW_PREFIX}}/opt/ccreport/libexec/ccreport-{{version}}-py3-none-any.whl"],
-        network_access: true
+  def install
+    virtualenv_create(libexec, "python3.14", system_site_packages: false)
+    pip = ["python3.14", "-m", "pip", "--python=#{libexec}/bin/python", "install", "--no-deps", "--no-cache-dir"]
+    system(*pip, "--only-binary=:all:", "--require-hashes", "-r", "requirements.txt")
+    system(*pip, *Dir["ccreport-*.whl"])
+    bin.install_symlink libexec/"bin/ccreport", libexec/"bin/ccu"
   end
 
   test do
     system bin/"ccreport", "--help"
+    system bin/"ccu", "--help"
+    # --help does not import every dependency, so these do.
+    system libexec/"bin/python", "-c",
+           "import ccreport.ccreport, ccreport.ccu, ccreport.server.factory, granian, meteorjson, rich, watchfiles"
   end
 end
